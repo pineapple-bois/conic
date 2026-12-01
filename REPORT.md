@@ -1,6 +1,6 @@
-# Repository modernization report
+# Repository modernisation report and development roadmap
 
-Updated: 2026-12-01. This report supersedes the initial audit committed as `f90e64a`. The migration below is in the working tree; it has not been committed or pushed.
+Updated: 2026-12-01. The Python 3.13 and uv migration described below has been committed (`b585004`, followed by notebook verification in `c9ee27f`). The initial audit is in `f90e64a`. This report now records the next development priorities.
 
 ## Dependency setup
 
@@ -12,7 +12,7 @@ Updated: 2026-12-01. This report supersedes the initial audit committed as `f90e
 
 For a clean checkout, use `uv sync`. See the [uv project guide](https://docs.astral.sh/uv/guides/projects/) for the project and lockfile model.
 
-## Tests
+## Verification at migration
 
 | Check | Result |
 | --- | --- |
@@ -32,11 +32,33 @@ The notebook runner starts a fresh Jupyter kernel for each notebook and does not
 - Circle translation now records its new state instead of raising `AttributeError`.
 - The README now documents uv commands, the `src/` and `tests/` layout, the local-only `Resources/` policy, and the corrected zero-form example `x^2 - y` for `y=x^2`.
 
-## Remaining work and push review
+## Development direction
 
-- Expand regression cases for rotations, translations, symbolic edge cases, and numerical tolerances. Notebook execution verifies examples run, but it does not compare their mathematical outputs with expected results.
-- Add CI for `uv lock --check`, the unit suite, notebook execution, and package build. Decide whether to strip or regenerate large saved notebook outputs before publishing changes.
-- Review `sympy.sympify` input handling before accepting untrusted expressions. Confirm the intended license and add its text; the old package metadata claimed MIT without a tracked license file.
-- Review the final staged diff before committing. The index initially contained exploratory notebooks and a basic test; this migration rewrites them and moves the package. A suitable commit message for the migration is `build: move conics to src and lock Python 3.13 dependencies`. Do not use `git add .` for this repository. Keep `Resources/` local and ignored. No commit or push was made as part of this migration.
+This is a personal early project worth developing as an educational tool. The aim is to help students understand how a quadratic equation describes a conic, and how rotation and translation change its equation and geometry. The library, plots, and eventual interface should expose the reasoning step by step, including exact forms when they are available.
 
-The original audit, including the full inventory of the earlier Git changes, is available in commit `f90e64a`.
+## Development urgencies
+
+### 1. Better plot generation
+
+Create a coherent plotting routine shared by the conic types. The intended output has a white background, TeX-rendered mathematical labels, sensible and accessible colours, equal axis scaling, legible axes and annotations, and high-resolution export. It should show the relevant geometric features (for example, centre or vertex, axes, foci, directrices, and asymptotes) without crowding the figure. Keep the plotting style configurable so the final palette, DPI, sizes, formats, and annotation rules can be defined after examples are reviewed. Decide how TeX rendering behaves when a TeX installation is unavailable.
+
+**First deliverable:** representative plots for circle, ellipse, parabola, and hyperbola that use the same visual language and can be compared side by side. Check their appearance on screen and in exported files, including labels, clipping, aspect ratio, and readability at teaching size.
+
+### 2. Faster transformations with exact results
+
+Measure rotation and translation performance on a small set of representative equations before changing the algorithms. Move routine quadratic and matrix operations toward focused exact arithmetic and closed-form formulas, with less reliance on SymPy to perform each step. Retain SymPy where it is useful for simplification, display, or independent verification. Preserve rational values and surds wherever the mathematics permits; keep the exact result separate from the floating-point values used to draw a plot. For arbitrary angles that do not have a practical exact radical form, make numerical evaluation explicit and document its precision.
+
+**First deliverable:** a documented benchmark and regression set covering unrotated and rotated examples of each conic type. Compare classifications, transformed equations, geometric features, and histories with the current implementation, then record timing improvements without sacrificing exactness.
+
+### 3. A student-facing learning interface
+
+Build an interface in which a student can enter or adjust a quadratic equation, see its conic classification, inspect the graph, and apply a rotation or translation one step at a time. Show the equation, coefficient matrix, geometric features, and transformation history together so the relationship between algebra and geometry is visible. Include short explanations and opportunities to predict an outcome before revealing it. Start with a small, usable lesson flow and expand it across the conic types after trying it with learners. Choose the interface technology after sketching the lesson and interaction requirements.
+
+**First deliverable:** an interactive prototype that takes one conic from general form to standard form, explains each step, and lets a student compare exact and plotted values.
+
+## Supporting work
+
+1. Expand regression cases for rotations, translations, symbolic edge cases, and numerical tolerances. Notebook execution proves examples run, but it does not check all mathematical outputs.
+2. Add CI for `uv lock --check`, the unit suite, notebook execution, and package build. Decide whether large saved notebook outputs should be stripped or regenerated.
+3. Review `sympy.sympify` input handling before accepting untrusted expressions, especially for the student interface. Confirm the intended license and add its text; the old package metadata claimed MIT without a tracked license file.
+4. Keep `Resources/` local and ignored. Use links and citations for third-party books and articles.
