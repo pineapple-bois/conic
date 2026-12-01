@@ -1,0 +1,17 @@
+# Local research material and books
+/Resources/
+
+# PyCharm project files
+.idea/
+*.iml
+*.ipr
+*.iws
+
+# Python and uv environments
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# macOS metadata
+.DS_Store
