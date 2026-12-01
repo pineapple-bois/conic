@@ -6,7 +6,7 @@
 Conic types are instantiated from a bi-variate polynomial equation by the [factory method](https://en.wikipedia.org/wiki/Factory_method_pattern) which is a design pattern in object-oriented programming. 
 
 We create objects to represent conic sections without having to specify the type of conic section to create. 
-In this sense, [`conic_factory.py`](conics/conic_factory.py) is a classifier of conic sections. 
+In this sense, [`conic_factory.py`](src/conics/conic_factory.py) is a classifier of conic sections.
 
 ----
 
@@ -68,7 +68,7 @@ For example;
 
 The equation $x^2+y^2=1$ should be input as 'x^2 + y^2 -1'
 
-The equation $y=x^2$ should be input as 'x^2'
+The equation $y=x^2$ should be input as 'x^2 - y'
 
 Either the ** or ^ operators are accepted for exponentiation. The * operator is required for multiplication.
 
@@ -81,6 +81,8 @@ The `poly_dictionary` program then decomposes the equation into a dictionary of 
 ### How to create and classify a conic section. 
 
 ```python
+from conics.conic_factory import Conic
+
 mystery_conic = "x^2/4 + x*y/3 + y^2/9 -2*x + 3*y -1"
 conic = Conic.create(mystery_conic)
 
@@ -142,25 +144,20 @@ Tutorials demonstrating the methods available to each type of conic section are 
 
 ### Installation
 
-Follow these steps to install the `Conics` package:
-
-Clone the repository:
+This project targets Python 3.13 and uses [uv](https://docs.astral.sh/uv/) to manage its environment and locked dependencies. From the repository root:
 
 ```bash
-git clone https://github.com/pineapple-bois/conic.git
+uv sync
 ```
 
-Navigate to the cloned repository:
+`uv sync` installs the package from `src/conics/` in editable mode and includes the development tools needed to run the notebooks. To run the automated checks:
 
 ```bash
-cd conic
+uv run --locked python -m unittest discover -s tests -v
+uv run --locked python tests/run_notebooks.py
 ```
 
-Install the package
-
-```bash
-pip install .
-```
+The notebook check executes all notebooks in fresh Jupyter kernels without overwriting their saved outputs. The package code lives in `src/conics/`; regression tests live in `tests/`. Research books and worksheets in `Resources/` are local and ignored by Git.
 
 ----
 
@@ -169,7 +166,7 @@ pip install .
 - Adapting `poly_dictionary` to accept radical coefficients 
 - Additional parameters to the transformation methods to perform arbitrary translation and rotation in $\mathbb{E}^2$
 - Allow scaling and dilation
-- Testing is required. I plan to use `unittest`
+- Expand regression tests for transformations, numeric edge cases, and notebook examples
 - Writing extensive instruction and documentation
 - Eliminating all floating-point error accumulation. Currently, the rotation is performed using the floating point rotation angle in radians albeit to a relatively high precision.
 - Two conic objects will be allowed to 'interact' (eventually)

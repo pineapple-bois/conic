@@ -275,7 +275,7 @@ class Conic:
             if self.type == 'Parabola':
                 self.orientation_history.append(self.coefficients)
 
-        if rotate_it:
+        if rotate_it is not None:
             rotation_angle = sympy.rad(rotate_it)
         else:
             rotation_angle = self._get_rotation_angle()
@@ -782,6 +782,16 @@ class Circle(Conic):
         # Update standard_form flag
         if self.centre == (0, 0):
             self.standard_form = True
+
+    def record_state(self):
+        self.history.append({
+            'Coefficients': self.coefficients,
+            'Matrix': self.coeff_matrix,
+            'Equation': str(self),
+            'Centre': self.centre,
+            'Radius': self.radius,
+            'Standard Form?': self.standard_form
+        })
 
     def plot(self, x_range=None, y_range=None):
         plot_circle(self, x_range, y_range)

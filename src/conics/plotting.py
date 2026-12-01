@@ -4,6 +4,13 @@ from matplotlib.lines import Line2D
 from matplotlib import patches
 import sympy
 
+
+def _quadratic_values(conic, x, y):
+    """Evaluate a conic on NumPy arrays without creating SymPy object arrays."""
+    return (float(conic.A) * x ** 2 + float(conic.B) * x * y
+            + float(conic.C) * y ** 2 + float(conic.D) * x
+            + float(conic.E) * y + float(conic.F))
+
 # PARABOLAS
 
 
@@ -24,9 +31,9 @@ def plot_parabola(conic, x_range=None, y_range=None):
 
     if conic.orientation[0] == 'Vertical':  # Parabola opens up or down
         x = np.linspace(x_range[0], x_range[1], 400)
-        y = (conic.A * x ** 2 + conic.D * x + conic.F) / -conic.E
+        y = (float(conic.A) * x ** 2 + float(conic.D) * x + float(conic.F)) / -float(conic.E)
         plt.plot(x, y, color='r')
-        plt.axvline(x=conic.axis.rhs, color='b', linestyle='dotted')
+        plt.axvline(x=float(conic.axis.rhs), color='b', linestyle='dotted')
         plt.plot(h, k, 'go')  # plot the vertex as a green dot
         custom_lines = [Line2D([0], [0], marker='o', color='w', markerfacecolor='blue', markersize=10),
                         Line2D([0], [0], color='blue', linestyle='dotted')]
@@ -36,9 +43,9 @@ def plot_parabola(conic, x_range=None, y_range=None):
 
     elif conic.orientation[0] == 'Horizontal':  # Parabola opens to the right or left
         y = np.linspace(y_range[0], y_range[1], 400)
-        x = (conic.C * y ** 2 + conic.E * y + conic.F) / -conic.D
+        x = (float(conic.C) * y ** 2 + float(conic.E) * y + float(conic.F)) / -float(conic.D)
         plt.plot(x, y, color='r')
-        plt.axhline(y=conic.axis.rhs, color='b', linestyle='dotted')
+        plt.axhline(y=float(conic.axis.rhs), color='b', linestyle='dotted')
         plt.plot(h, k, 'go')  # plot the vertex as a green dot
         custom_lines = [Line2D([0], [0], marker='o', color='w', markerfacecolor='blue', markersize=10),
                         Line2D([0], [0], color='blue', linestyle='dotted')]
@@ -49,15 +56,14 @@ def plot_parabola(conic, x_range=None, y_range=None):
         x = np.linspace(x_range[0], x_range[1], 400)
         y = np.linspace(y_range[0], y_range[1], 400)
         x, y = np.meshgrid(x, y)
-        plt.contour(x, y, (conic.A * x ** 2 + conic.B * x * y + conic.C * y ** 2
-                           + conic.D * x + conic.E * y + conic.F), [0], colors='r')
+        plt.contour(x, y, _quadratic_values(conic, x, y), [0], colors='r')
 
         # Plot the axis of symmetry
         x_sym, y_sym = sympy.symbols('x y')
         m = conic.axis.rhs.coeff(x_sym)
         b = conic.axis.rhs.subs(x_sym, 0)
         x_values = np.linspace(x_range[0], x_range[1], 400)
-        y_values = m * x_values + b
+        y_values = float(m) * x_values + float(b)
         plt.plot(x_values, y_values, color='b', linestyle='dotted')
 
         custom_lines = [Line2D([0], [0], color='blue', linestyle='dotted')]
@@ -84,20 +90,21 @@ def parabola_standard(conic, x_range=None, y_range=None):
         y_range = [-5, 5]
 
     y = np.linspace(y_range[0], y_range[1], 400)
-    x = y**2 / (4 * conic.a)
+    a = float(conic.a)
+    x = y**2 / (4 * a)
 
     # Plot parabola
     plt.plot(x, y, label='Parabola')
 
     # Plot the radius of curvature
     theta = np.linspace(0, 2*np.pi, 1000)
-    x_circle = 2*conic.a + 2*conic.a * np.cos(theta)
-    y_circle = 2*conic.a * np.sin(theta)
+    x_circle = 2*a + 2*a * np.cos(theta)
+    y_circle = 2*a * np.sin(theta)
     plt.plot(x_circle, y_circle, label='Radius of curvature')
 
-    plt.scatter(conic.a, 0, color='r', label=f'Focus: ${conic.focus}$')  # plot the focus
-    plt.plot([conic.a, conic.a], [-2*conic.a, 2*conic.a], color='g', label=f'Latus Rectum: ${conic.latus_rectum}$')  # plot the latus rectum
-    plt.axvline(-conic.a, color='r', linestyle='--', label=f'Directrix: ${conic.directrix}$')  # plot the directrix
+    plt.scatter(a, 0, color='r', label=f'Focus: ${conic.focus}$')  # plot the focus
+    plt.plot([a, a], [-2*a, 2*a], color='g', label=f'Latus Rectum: ${conic.latus_rectum}$')  # plot the latus rectum
+    plt.axvline(-a, color='r', linestyle='--', label=f'Directrix: ${conic.directrix}$')  # plot the directrix
     plt.axhline(0, color='gray', linewidth=0.5)
     plt.axvline(0, color='gray', linewidth=0.5)
     plt.xlim(x_range)
@@ -119,9 +126,9 @@ def plot_circle(conic, x_range=None, y_range=None):
         y_range = [-10, 10]
 
     theta = np.linspace(0, 2*np.pi, 1000)
-    r = conic.radius
+    r = float(conic.radius)
 
-    x_centre, y_centre = conic.centre
+    x_centre, y_centre = map(float, conic.centre)
 
     x = x_centre + r * np.cos(theta)
     y = y_centre + r * np.sin(theta)
@@ -160,14 +167,13 @@ def plot_ellipse(self, x_range=None, y_range=None):
     x_vals, y_vals = np.mgrid[x_range[0]:x_range[1]:200j, y_range[0]:y_range[1]:200j]  # grid of points
 
     # Define the ellipse's equation from the coefficients
-    z = (self.A * x_vals ** 2 + self.B * x_vals * y_vals + self.C * y_vals ** 2
-         + self.D * x_vals + self.E * y_vals + self.F)
+    z = _quadratic_values(self, x_vals, y_vals)
 
     # Plot the ellipse
     plt.contour(x_vals, y_vals, z, levels=[0], colors='r')
 
     # Plot the center
-    plt.plot(self.centre[0], self.centre[1], 'go')
+    plt.plot(float(self.centre[0]), float(self.centre[1]), 'go')
 
     # Plot the semi-major axis
     plt.contour(x_vals, y_vals, lambda_axis(x_vals, y_vals), levels=[0], colors='b',
@@ -195,23 +201,23 @@ def ellipse_standard(self, x_range=None, y_range=None, fig_size=(12, 8)):
     x_vals, y_vals = np.mgrid[x_range[0]:x_range[1]:200j, y_range[0]:y_range[1]:200j]  # grid of points
 
     # Define the ellipse's equation from the coefficients
-    z = (self.A * x_vals ** 2 + self.C * y_vals ** 2 + self.F)
+    z = _quadratic_values(self, x_vals, y_vals)
 
     # Plot the ellipse
     ax.contour(x_vals, y_vals, z, levels=[0], colors='red')
 
     # Plot the foci
     for focus in self.foci:
-        ax.plot(focus[0], focus[1], 'go')
+        ax.plot(float(focus[0]), float(focus[1]), 'go')
 
     # Plot the directrices
     for d in self.directrices:
-        ax.axvline(d.rhs, color='blue', linewidth=0.5, linestyle='dashed')
+        ax.axvline(float(d.rhs), color='blue', linewidth=0.5, linestyle='dashed')
 
     # Plot the vertices
     for v_set in self.vertices:
         for v in v_set:
-            ax.plot(v[0], v[1], 'mo')
+            ax.plot(float(v[0]), float(v[1]), 'mo')
 
     ax.set_aspect('equal', adjustable='box')
     plt.axhline(0, color='gray', linewidth=0.5)
@@ -254,14 +260,13 @@ def plot_hyperbola(self, x_range=None, y_range=None, fig_size=(12, 8)):
     x_vals, y_vals = np.mgrid[x_range[0]:x_range[1]:200j, y_range[0]:y_range[1]:200j]  # grid of points
 
     # Define the hyperbola equation from the coefficients
-    z = (self.A * x_vals ** 2 + self.B * x_vals * y_vals + self.C * y_vals ** 2
-         + self.D * x_vals + self.E * y_vals + self.F)
+    z = _quadratic_values(self, x_vals, y_vals)
 
     # Plot the hyperbola
     plt.contour(x_vals, y_vals, z, levels=[0], colors='r')
 
     # Plot the centre
-    plt.plot(*self.centre, 'go')
+    plt.plot(*map(float, self.centre), 'go')
 
     # Add legend
     custom_lines = [Line2D([0], [0], color='red', lw=2),
@@ -277,7 +282,7 @@ def plot_hyperbola(self, x_range=None, y_range=None, fig_size=(12, 8)):
                         colors='b', linewidths=0.5, linestyles='dashed')
 
         elif self.orientation[0] == 'Horizontal':
-            plt.axhline(self.centre[1], color='b', linestyle='--')
+            plt.axhline(float(self.centre[1]), color='b', linestyle='--')
             # Update legend to include axis line
             custom_lines.append(Line2D([0], [0], color='blue', linestyle='--'))
             axis_label = f"${sympy.latex(self.transverse_axis_line())}$"
@@ -285,7 +290,7 @@ def plot_hyperbola(self, x_range=None, y_range=None, fig_size=(12, 8)):
                                                    f' {self.centre[1]})$', axis_label], loc='best')
 
         else:  # Vertical
-            plt.axvline(self.centre[0], color='b', linestyle='--')
+            plt.axvline(float(self.centre[0]), color='b', linestyle='--')
             # Update legend to include axis line
             custom_lines.append(Line2D([0], [0], color='blue', linestyle='--'))
             axis_label = f"${sympy.latex(self.transverse_axis_line())}$"
@@ -317,18 +322,18 @@ def hyperbola_standard(self, x_range=None, y_range=None, fig_size=(16, 8)):
     x_vals, y_vals = np.mgrid[x_range[0]:x_range[1]:200j, y_range[0]:y_range[1]:200j]  # grid of points
 
     # Define the ellipse's equation from the coefficients
-    z = (self.A * x_vals ** 2 + self.C * y_vals ** 2 + self.F)
+    z = _quadratic_values(self, x_vals, y_vals)
 
     # Plot the hyperbola
     ax.contour(x_vals, y_vals, z, levels=[0], colors='red')
 
     # Plot the foci
     for focus in self.foci:
-        ax.plot(focus[0], focus[1], 'go')
+        ax.plot(float(focus[0]), float(focus[1]), 'go')
 
     # Plot the directrices
     for d in self.directrices:
-        ax.axvline(d.rhs, color='blue', linewidth=0.5, linestyle='dashed')
+        ax.axvline(float(d.rhs), color='blue', linewidth=0.5, linestyle='dashed')
 
     # Plot the asymptotes
     x_vals_asymptotes = np.linspace(x_range[0], x_range[1], 200)
@@ -338,7 +343,7 @@ def hyperbola_standard(self, x_range=None, y_range=None, fig_size=(16, 8)):
 
     # Plot the vertices
     for vertex in self.vertices:
-        ax.plot(vertex[0], vertex[1], 'co')
+        ax.plot(float(vertex[0]), float(vertex[1]), 'co')
 
     ax.set_aspect('equal', adjustable='box')
     plt.axhline(0, color='gray', linewidth=0.5)
